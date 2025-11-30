@@ -1,50 +1,52 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
-export default function CaptchaBox({ value, setValue }) {
+export default function CaptchaBox({ value, setValue, captcha, setCaptcha }) {
 
-  const generate = () => Math.floor(10000 + Math.random()*90000).toString();
+  // Generate 5 digit string captcha
+  const generateCaptcha = () => {
+    const code = Math.floor(10000 + Math.random() * 90000).toString(); 
+    setCaptcha(code);
+  };
 
-  const [captcha, setCaptcha] = useState(generate());
-
-  const refreshCaptcha = () => setCaptcha(generate());
+  // Generate once on Load
+  useEffect(() => {
+    generateCaptcha();
+  }, []);
 
   return (
-    <div style={{ marginTop:"12px" }}>
-      <label style={{ fontWeight:"bold" }}>Captcha*</label>
-      <div style={{ display:"flex" }}>
-        
-        {/* Input box */}
-        <input
-          type="text"
-          placeholder="Enter Captcha"
-          value={value}
-          onChange={(e)=>setValue(e.target.value)}   /** FIXED --- Previously undefined **/
-          style={{
-            width:"50%", padding:"10px",
-            border:"1px solid #bbb", borderRadius:"6px 0 0 6px"
-          }}
-        />
+    <div style={{ marginTop: "12px" }}>
 
-        {/* Captcha display */}
-        <div style={{
-          width:"50%", textAlign:"center",
-          background:"#d2ffd2",
-          border:"1px solid #8f8",
-          fontSize:"22px", letterSpacing:"8px",
-          fontWeight:"900", padding:"6px",
-          borderRadius:"0 6px 6px 0"
-        }}>
-          {captcha}
-        </div>
+      <label><b>Captcha*</b></label>
 
+      {/* User Enter Box */}
+      <input
+        type="text"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}   // FIXED
+        placeholder="Enter Captcha"
+        style={{
+          width: "100%", padding: "10px", marginTop: "6px",
+          borderRadius: "6px", border: "1px solid #bbb"
+        }}
+      />
+
+      {/* Captcha Display Box */}
+      <div style={{
+        marginTop: "8px", background: "#D1FFD1",
+        padding: "12px", borderRadius: "6px",
+        fontSize: "22px", letterSpacing: "4px",
+        fontWeight: "bold", textAlign: "center"
+      }}>
+        {captcha}
       </div>
 
-      <button 
-        onClick={refreshCaptcha}
-        style={{ marginTop:"6px", background:"none", border:"none", color:"blue", cursor:"pointer" }}
+      <p
+        style={{ marginTop: "6px", cursor: "pointer", color: "blue" }}
+        onClick={generateCaptcha}
       >
-        ↻ Refresh
-      </button>
+        🔄 Refresh
+      </p>
+
     </div>
   );
 }
